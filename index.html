@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLM项目管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* 登录页面 */
+        #loginPage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 400px;
+        }
+
+        .login-container h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        /* 主页面 */
+        #mainPage {
+            display: none;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: #fee;
+            color: #c33;
+        }
+
+        .btn-logout:hover {
+            background: #fcc;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background: #f5f5f5;
+            color: #667eea;
+        }
+
+        .nav-item.active {
+            background: #f0f0ff;
+            color: #667eea;
+            border-left: 4px solid #667eea;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* 仪表盘卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* 表格 */
+        .data-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            font-weight: 600;
+            color: #555;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active, .status-进行中, .status-已审批 {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed, .status-已完成 {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-pending, .status-待审批 {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-draft, .status-草稿 {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-rejected, .status-已拒绝 {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            font-size: 28px;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* 项目卡片 */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .project-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .project-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .project-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* 任务列表 */
+        .task-item {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .task-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-info p {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .priority-high {
+            border-left: 4px solid #dc3545;
+        }
+
+        .priority-medium {
+            border-left: 4px solid #ffc107;
+        }
+
+        .priority-low {
+            border-left: 4px solid #28a745;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* 详情页面 */
+        .detail-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .detail-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .detail-item label {
+            display: block;
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .detail-item p {
+            color: #333;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage">
+        <div class="login-container">
+            <h1>PLM 系统登录</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="username" required placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="password" required placeholder="请输入密码">
+                </div>
+                <button type="submit" class="btn btn-primary">登录</button>
+                <button type="button" class="btn" style="margin-top:10px;width:100%;background:#e7f3ff;color:#0066cc;" onclick="testLogin()">🔧 测试登录（绕过验证）</button>
+            </form>
+            <div id="loginError" class="error-message" style="display:none;"></div>
+            <div style="margin-top: 20px; padding: 15px; background: #f0f0ff; border-radius: 8px; font-size: 13px; color: #555;">
+                <strong>默认账号：</strong><br>
+                用户名：admin<br>
+                密码：admin123
+            </div>
+            <button type="button" onclick="resetSystem()" style="margin-top:15px; width:100%; padding:8px; background:#fff3cd; border:1px solid #ffc107; border-radius:5px; cursor:pointer; font-size:12px;" onmouseover="this.style.background='#ffe69c'" onmouseout="this.style.background='#fff3cd'">
+                🔄 重置系统（清除所有数据）
+            </button>
+        </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="mainPage">
+        <div class="header">
+            <h1>PLM 项目管理系统</h1>
+            <div class="user-info">
+                <span id="currentUser"></span>
+                <button class="btn btn-logout" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="sidebar">
+                <div class="nav-item active" onclick="switchPage('dashboard', this)">
+                    <span class="nav-icon">📊</span>
+                    <span>仪表盘</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('projects', this)">
+                    <span class="nav-icon">📁</span>
+                    <span>项目管理</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('tasks', this)">
+                    <span class="nav-icon">✅</span>
+                    <span>任务管理</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('products', this)">
+                    <span class="nav-icon">📦</span>
+                    <span>产品管理</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('documents', this)">
+                    <span class="nav-icon">📄</span>
+                    <span>文档管理</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('changes', this)">
+                    <span class="nav-icon">🔄</span>
+                    <span>变更管理</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('users', this)">
+                    <span class="nav-icon">👥</span>
+                    <span>用户管理</span>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- 仪表盘 -->
+                <div id="page-dashboard" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>项目总数</h3>
+                            <div class="number" id="statProjects">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>任务总数</h3>
+                            <div class="number" id="statTasks">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>产品总数</h3>
+                            <div class="number" id="statProducts">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>文档总数</h3>
+                            <div class="number" id="statDocuments">0</div>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <h3>待审批变更</h3>
+                        <div id="pendingChanges"></div>
+                    </div>
+                </div>
+
+                <!-- 项目管理 -->
+                <div id="page-projects" class="page">
+                    <div class="page-header">
+                        <h2>项目管理</h2>
+                        <button class="btn btn-success" onclick="showModal('projectModal')">新建项目</button>
+                    </div>
+                    <div id="projectsGrid" class="project-grid"></div>
+                </div>
+
+                <!-- 任务管理 -->
+                <div id="page-tasks" class="page">
+                    <div class="page-header">
+                        <h2>任务管理</h2>
+                        <button class="btn btn-success" onclick="showModal('taskModal')">新建任务</button>
+                    </div>
+                    <div id="tasksList"></div>
+                </div>
+
+                <!-- 产品管理 -->
+                <div id="page-products" class="page">
+                    <div class="page-header">
+                        <h2>产品管理</h2>
+                        <button class="btn btn-success" onclick="showModal('productModal')">新建产品</button>
+                    </div>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>产品名称</th>
+                                    <th>零件号</th>
+                                    <th>版本</th>
+                                    <th>分类</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 文档管理 -->
+                <div id="page-documents" class="page">
+                    <div class="page-header">
+                        <h2>文档管理</h2>
+                        <button class="btn btn-success" onclick="showModal('documentModal')">新建文档</button>
+                    </div>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>文档标题</th>
+                                    <th>类型</th>
+                                    <th>状态</th>
+                                    <th>作者</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="documentsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 变更管理 -->
+                <div id="page-changes" class="page">
+                    <div class="page-header">
+                        <h2>变更管理</h2>
+                        <button class="btn btn-success" onclick="showModal('changeModal')">提交变更</button>
+                    </div>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>标题</th>
+                                    <th>类型</th>
+                                    <th>状态</th>
+                                    <th>申请人</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="changesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 用户管理 -->
+                <div id="page-users" class="page">
+                    <div class="page-header">
+                        <h2>用户管理</h2>
+                        <button class="btn btn-success" onclick="showModal('userModal')">新建用户</button>
+                    </div>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>角色</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：项目 -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建项目</h3>
+                <span class="close-btn" onclick="closeModal('projectModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="projectForm">
+                    <div class="form-group">
+                        <label>项目名称 *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>项目描述</label>
+                        <textarea name="description"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>状态</label>
+                            <select name="status">
+                                <option value="进行中">进行中</option>
+                                <option value="已完成">已完成</option>
+                                <option value="暂停">暂停</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>负责人</label>
+                            <select name="manager_id">
+                                <option value="">请选择</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>开始日期</label>
+                            <input type="date" name="start_date">
+                        </div>
+                        <div class="form-group">
+                            <label>结束日期</label>
+                            <input type="date" name="end_date">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('projectModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveProject()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：任务 -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建任务</h3>
+                <span class="close-btn" onclick="closeModal('taskModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label>任务名称 *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>任务描述</label>
+                        <textarea name="description"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>所属项目</label>
+                            <select name="project_id">
+                                <option value="">请选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>负责人</label>
+                            <select name="assignee_id">
+                                <option value="">请选择</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>优先级</label>
+                            <select name="priority">
+                                <option value="低">低</option>
+                                <option value="中" selected>中</option>
+                                <option value="高">高</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>状态</label>
+                            <select name="status">
+                                <option value="未开始">未开始</option>
+                                <option value="进行中">进行中</option>
+                                <option value="已完成">已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>开始日期</label>
+                            <input type="date" name="start_date">
+                        </div>
+                        <div class="form-group">
+                            <label>结束日期</label>
+                            <input type="date" name="end_date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>进度 (%)</label>
+                        <input type="number" name="progress" min="0" max="100" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('taskModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveTask()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：产品 -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建产品</h3>
+                <span class="close-btn" onclick="closeModal('productModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-group">
+                        <label>产品名称 *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>零件号</label>
+                            <input type="text" name="part_number">
+                        </div>
+                        <div class="form-group">
+                            <label>版本</label>
+                            <input type="text" name="version" value="1.0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="text" name="category">
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select name="status">
+                            <option value="设计中">设计中</option>
+                            <option value="评审中">评审中</option>
+                            <option value="已发布">已发布</option>
+                            <option value="已停产">已停产</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea name="description"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('productModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveProduct()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：文档 -->
+    <div id="documentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建文档</h3>
+                <span class="close-btn" onclick="closeModal('documentModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="documentForm">
+                    <div class="form-group">
+                        <label>文档标题 *</label>
+                        <input type="text" name="title" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>文档类型</label>
+                            <select name="type">
+                                <option value="设计文档">设计文档</option>
+                                <option value="工艺文档">工艺文档</option>
+                                <option value="质量文档">质量文档</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>状态</label>
+                            <select name="status">
+                                <option value="草稿">草稿</option>
+                                <option value="评审中">评审中</option>
+                                <option value="已发布">已发布</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>关联产品</label>
+                        <select name="product_id">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>关联项目</label>
+                        <select name="project_id">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>文档内容</label>
+                        <textarea name="content" rows="6"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('documentModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveDocument()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：变更 -->
+    <div id="changeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>提交变更请求</h3>
+                <span class="close-btn" onclick="closeModal('changeModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="changeForm">
+                    <div class="form-group">
+                        <label>变更标题 *</label>
+                        <input type="text" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>变更描述</label>
+                        <textarea name="description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>变更类型</label>
+                        <select name="type">
+                            <option value="设计变更">设计变更</option>
+                            <option value="工艺变更">工艺变更</option>
+                            <option value="紧急变更">紧急变更</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('changeModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveChange()">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：用户 -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建用户</h3>
+                <span class="close-btn" onclick="closeModal('userModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <div class="form-group">
+                        <label>用户名 *</label>
+                        <input type="text" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>密码 *</label>
+                        <input type="password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>角色</label>
+                        <select name="role">
+                            <option value="user">普通用户</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('userModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveUser()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 项目详情模态框 -->
+    <div id="projectDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="projectDetailTitle">项目详情</h3>
+                <span class="close-btn" onclick="closeModal('projectDetailModal')">&times;</span>
+            </div>
+            <div class="modal-body" id="projectDetailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据存储 ====================
+        let currentUser = null;
+        let data = {
+            users: [],
+            projects: [],
+            tasks: [],
+            products: [],
+            documents: [],
+            changes: []
+        };
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            initLogin();
+        });
+
+        function loadData() {
+            const saved = localStorage.getItem('plm_data');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+            
+            // 确保默认管理员账号始终存在
+            const adminExists = data.users.some(u => u.username === 'admin');
+            if (!adminExists) {
+                data.users.push({
+                    id: 1,
+                    username: 'admin',
+                    password: 'admin123',
+                    role: 'admin'
+                });
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('plm_data', JSON.stringify(data));
+        }
+
+        // ==================== 登录功能 ====================
+        function initLogin() {
+            const loginForm = document.getElementById('loginForm');
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                
+                if (!username || !password) {
+                    showLoginError('请输入用户名和密码');
+                    return;
+                }
+                
+                const user = data.users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('currentUser').textContent = user.username;
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('mainPage').style.display = 'block';
+                    loadDashboard();
+                } else {
+                    showLoginError('用户名或密码错误');
+                }
+            });
+        }
+
+        function showLoginError(msg) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+        }
+
+        function testLogin() {
+            // 确保admin用户存在
+            let admin = data.users.find(u => u.username === 'admin');
+            if (!admin) {
+                admin = {
+                    id: 1,
+                    username: 'admin',
+                    password: 'admin123',
+                    role: 'admin'
+                };
+                data.users.push(admin);
+                saveData();
+            }
+            
+            currentUser = admin;
+            document.getElementById('currentUser').textContent = admin.username;
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'block';
+            loadDashboard();
+            alert('测试登录成功！您已以 admin 身份登录。');
+        }
+
+        function resetSystem() {
+            if (!confirm('确定要重置系统吗？\n\n这将清除所有数据（项目、任务、产品、文档等），恢复为初始状态。')) {
+                return;
+            }
+            
+            // 清除所有数据
+            localStorage.removeItem('plm_data');
+            
+            // 重新初始化数据
+            data = {
+                users: [],
+                projects: [],
+                tasks: [],
+                products: [],
+                documents: [],
+                changes: []
+            };
+            
+            // 创建默认管理员
+            data.users.push({
+                id: 1,
+                username: 'admin',
+                password: 'admin123',
+                role: 'admin'
+            });
+            
+            saveData();
+            
+            alert('系统已重置！\n\n默认账号：\n用户名：admin\n密码：admin123\n\n请刷新页面后重新登录。');
+            location.reload();
+        }
+
+        // ==================== 页面切换 ====================
+        function switchPage(pageName, navItem) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            // 显示目标页面
+            document.getElementById('page-' + pageName).classList.add('active');
+            if (navItem) navItem.classList.add('active');
+            
+            // 加载数据
+            switch(pageName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'projects':
+                    loadProjects();
+                    break;
+                case 'tasks':
+                    loadTasks();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'documents':
+                    loadDocuments();
+                    break;
+                case 'changes':
+                    loadChanges();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+            }
+        }
+
+        // ==================== 仪表盘 ====================
+        function loadDashboard() {
+            document.getElementById('statProjects').textContent = data.projects.length;
+            document.getElementById('statTasks').textContent = data.tasks.length;
+            document.getElementById('statProducts').textContent = data.products.length;
+            document.getElementById('statDocuments').textContent = data.documents.length;
+            
+            const pending = data.changes.filter(c => c.status === '待审批');
+            const html = pending.length === 0 
+                ? '<p style="color:#888;text-align:center;padding:20px;">暂无待审批变更</p>'
+                : pending.map(c => `
+                    <div class="task-item">
+                        <div class="task-info">
+                            <h4>${c.title}</h4>
+                            <p>类型: ${c.type} | 申请人: ${getUserName(c.requester_id)}</p>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-small btn-success" onclick="approveChange(${c.id}, '已审批')">批准</button>
+                            <button class="btn btn-small btn-danger" onclick="approveChange(${c.id}, '已拒绝')">拒绝</button>
+                        </div>
+                    </div>
+                `).join('');
+            document.getElementById('pendingChanges').innerHTML = html;
+        }
+
+        // ==================== 项目管理 ====================
+        function loadProjects() {
+            const grid = document.getElementById('projectsGrid');
+            const users = data.users;
+            
+            if (data.projects.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><div class="icon">📁</div><p>暂无项目，点击"新建项目"开始</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = data.projects.map(p => `
+                <div class="project-card" onclick="showProjectDetail(${p.id})">
+                    <h3>${p.name}</h3>
+                    <p>状态: <span class="status-badge status-${p.status}">${p.status}</span></p>
+                    <p>负责人: ${getUserName(p.manager_id)}</p>
+                    <p>时间: ${p.start_date || '未设置'} 至 ${p.end_date || '未设置'}</p>
+                    <div class="project-meta">
+                        <button class="btn btn-small btn-warning" onclick="event.stopPropagation();editProject(${p.id})">编辑</button>
+                        <button class="btn btn-small btn-danger" onclick="event.stopPropagation();deleteProject(${p.id})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 更新表单中的用户选择
+            const select = document.querySelector('select[name="manager_id"]');
+            select.innerHTML = '<option value="">请选择</option>' + 
+                users.map(u => `<option value="${u.id}">${u.username}</option>`).join('');
+        }
+
+        function showProjectDetail(id) {
+            const project = data.projects.find(p => p.id === id);
+            if (!project) return;
+            
+            const tasks = data.tasks.filter(t => t.project_id === id);
+            
+            document.getElementById('projectDetailTitle').textContent = project.name;
+            document.getElementById('projectDetailContent').innerHTML = `
+                <div class="detail-section">
+                    <h3>基本信息</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>项目名称</label>
+                            <p>${project.name}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>状态</label>
+                            <p><span class="status-badge status-${project.status}">${project.status}</span></p>
+                        </div>
+                        <div class="detail-item">
+                            <label>负责人</label>
+                            <p>${getUserName(project.manager_id)}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>开始日期</label>
+                            <p>${project.start_date || '未设置'}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>结束日期</label>
+                            <p>${project.end_date || '未设置'}</p>
+                        </div>
+                    </div>
+                    ${project.description ? `<p style="margin-top:15px;color:#666;">${project.description}</p>` : ''}
+                </div>
+                
+                <div class="detail-section">
+                    <h3>项目任务 (${tasks.length})</h3>
+                    ${tasks.length === 0 ? '<p style="color:#888;">暂无任务</p>' : tasks.map(t => `
+                        <div class="task-item priority-${t.priority === '高' ? 'high' : t.priority === '中' ? 'medium' : 'low'}">
+                            <div class="task-info">
+                                <h4>${t.name}</h4>
+                                <p>负责人: ${getUserName(t.assignee_id)} | 状态: ${t.status} | 进度: ${t.progress}%</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width:${t.progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            showModal('projectDetailModal');
+        }
+
+        function saveProject() {
+            const form = document.getElementById('projectForm');
+            const formData = new FormData(form);
+            const project = {
+                id: Date.now(),
+                name: formData.get('name'),
+                description: formData.get('description'),
+                status: formData.get('status'),
+                manager_id: formData.get('manager_id') ? parseInt(formData.get('manager_id')) : null,
+                start_date: formData.get('start_date'),
+                end_date: formData.get('end_date'),
+                created_at: new Date().toISOString()
+            };
+            
+            if (!project.name) {
+                alert('请输入项目名称');
+                return;
+            }
+            
+            data.projects.push(project);
+            saveData();
+            closeModal('projectModal');
+            form.reset();
+            loadProjects();
+        }
+
+        function deleteProject(id) {
+            if (!confirm('确定要删除这个项目吗？')) return;
+            data.projects = data.projects.filter(p => p.id !== id);
+            data.tasks = data.tasks.filter(t => t.project_id !== id);
+            saveData();
+            loadProjects();
+        }
+
+        // ==================== 任务管理 ====================
+        function loadTasks() {
+            const list = document.getElementById('tasksList');
+            
+            if (data.tasks.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>暂无任务，点击"新建任务"开始</p></div>';
+            } else {
+                list.innerHTML = data.tasks.map(t => `
+                    <div class="task-item priority-${t.priority === '高' ? 'high' : t.priority === '中' ? 'medium' : 'low'}">
+                        <div class="task-info">
+                            <h4>${t.name}</h4>
+                            <p>项目: ${getProjectName(t.project_id)} | 负责人: ${getUserName(t.assignee_id)}</p>
+                            <p>状态: <span class="status-badge status-${t.status}">${t.status}</span> | 优先级: ${t.priority} | 进度: ${t.progress}%</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:${t.progress}%"></div>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-small btn-warning" onclick="editTask(${t.id})">编辑</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteTask(${t.id})">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // 更新表单选项
+            const projectSelect = document.querySelector('#taskModal select[name="project_id"]');
+            const userSelect = document.querySelector('#taskModal select[name="assignee_id"]');
+            
+            projectSelect.innerHTML = '<option value="">请选择</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            userSelect.innerHTML = '<option value="">请选择</option>' + 
+                data.users.map(u => `<option value="${u.id}">${u.username}</option>`).join('');
+        }
+
+        function saveTask() {
+            const form = document.getElementById('taskForm');
+            const formData = new FormData(form);
+            const task = {
+                id: Date.now(),
+                project_id: formData.get('project_id') ? parseInt(formData.get('project_id')) : null,
+                name: formData.get('name'),
+                description: formData.get('description'),
+                status: formData.get('status'),
+                priority: formData.get('priority'),
+                assignee_id: formData.get('assignee_id') ? parseInt(formData.get('assignee_id')) : null,
+                start_date: formData.get('start_date'),
+                end_date: formData.get('end_date'),
+                progress: parseInt(formData.get('progress')) || 0,
+                created_at: new Date().toISOString()
+            };
+            
+            if (!task.name) {
+                alert('请输入任务名称');
+                return;
+            }
+            
+            data.tasks.push(task);
+            saveData();
+            closeModal('taskModal');
+            form.reset();
+            loadTasks();
+        }
+
+        function deleteTask(id) {
+            if (!confirm('确定要删除这个任务吗？')) return;
+            data.tasks = data.tasks.filter(t => t.id !== id);
+            saveData();
+            loadTasks();
+        }
+
+        // ==================== 产品管理 ====================
+        function loadProducts() {
+            const tbody = document.getElementById('productsTable');
+            
+            if (data.products.length === 0) {
+                tbody.innerHTML '<tr><td colspan="6" style="text-align:center;color:#888;padding:40px;">暂无产品</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.products.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td>${p.part_number || '-'}</td>
+                    <td>${p.version || '1.0'}</td>
+                    <td>${p.category || '-'}</td>
+                    <td><span class="status-badge status-${p.status}">${p.status}</span></td>
+                    <td>
+                        <button class="btn btn-small btn-warning" onclick="editProduct(${p.id})">编辑</button>
+                        <button class="btn btn-small btn-danger" onclick="deleteProduct(${p.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveProduct() {
+            const form = document.getElementById('productForm');
+            const formData = new FormData(form);
+            const product = {
+                id: Date.now(),
+                name: formData.get('name'),
+                part_number: formData.get('part_number'),
+                version: formData.get('version') || '1.0',
+                category: formData.get('category'),
+                status: formData.get('status'),
+                description: formData.get('description'),
+                created_at: new Date().toISOString()
+            };
+            
+            if (!product.name) {
+                alert('请输入产品名称');
+                return;
+            }
+            
+            data.products.push(product);
+            saveData();
+            closeModal('productModal');
+            form.reset();
+            loadProducts();
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('确定要删除这个产品吗？')) return;
+            data.products = data.products.filter(p => p.id !== id);
+            saveData();
+            loadProducts();
+        }
+
+        // ==================== 文档管理 ====================
+        function loadDocuments() {
+            const tbody = document.getElementById('documentsTable');
+            
+            if (data.documents.length === 0) {
+                tbody.innerHTML '<tr><td colspan="5" style="text-align:center;color:#888;padding:40px;">暂无文档</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.documents.map(d => `
+                <tr>
+                    <td>${d.title}</td>
+                    <td>${d.type || '-'}</td>
+                    <td><span class="status-badge status-${d.status}">${d.status}</span></td>
+                    <td>${getUserName(d.author_id)}</td>
+                    <td>
+                        <button class="btn btn-small btn-warning" onclick="editDocument(${d.id})">编辑</button>
+                        <button class="btn btn-small btn-danger" onclick="deleteDocument(${d.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 更新表单选项
+            const productSelect = document.querySelector('#documentModal select[name="product_id"]');
+            const projectSelect = document.querySelector('#documentModal select[name="project_id"]');
+            
+            productSelect.innerHTML = '<option value="">请选择</option>' + 
+                data.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            projectSelect.innerHTML = '<option value="">请选择</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+
+        function saveDocument() {
+            const form = document.getElementById('documentForm');
+            const formData = new FormData(form);
+            const document = {
+                id: Date.now(),
+                title: formData.get('title'),
+                type: formData.get('type'),
+                content: formData.get('content'),
+                product_id: formData.get('product_id') ? parseInt(formData.get('product_id')) : null,
+                project_id: formData.get('project_id') ? parseInt(formData.get('project_id')) : null,
+                author_id: currentUser.id,
+                status: formData.get('status'),
+                created_at: new Date().toISOString()
+            };
+            
+            if (!document.title) {
+                alert('请输入文档标题');
+                return;
+            }
+            
+            data.documents.push(document);
+            saveData();
+            closeModal('documentModal');
+            form.reset();
+            loadDocuments();
+        }
+
+        function deleteDocument(id) {
+            if (!confirm('确定要删除这个文档吗？')) return;
+            data.documents = data.documents.filter(d => d.id !== id);
+            saveData();
+            loadDocuments();
+        }
+
+        // ==================== 变更管理 ====================
+        function loadChanges() {
+            const tbody = document.getElementById('changesTable');
+            
+            if (data.changes.length === 0) {
+                tbody.innerHTML '<tr><td colspan="5" style="text-align:center;color:#888;padding:40px;">暂无变更请求</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.changes.map(c => `
+                <tr>
+                    <td>${c.title}</td>
+                    <td>${c.type || '-'}</td>
+                    <td><span class="status-badge status-${c.status}">${c.status}</span></td>
+                    <td>${getUserName(c.requester_id)}</td>
+                    <td>
+                        ${c.status === '待审批' ? `
+                            <button class="btn btn-small btn-success" onclick="approveChange(${c.id}, '已审批')">批准</button>
+                            <button class="btn btn-small btn-danger" onclick="approveChange(${c.id}, '已拒绝')">拒绝</button>
+                        ` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveChange() {
+            const form = document.getElementById('changeForm');
+            const formData = new FormData(form);
+            const change = {
+                id: Date.now(),
+                title: formData.get('title'),
+                description: formData.get('description'),
+                type: formData.get('type'),
+                status: '待审批',
+                requester_id: currentUser.id,
+                created_at: new Date().toISOString()
+            };
+            
+            if (!change.title) {
+                alert('请输入变更标题');
+                return;
+            }
+            
+            data.changes.push(change);
+            saveData();
+            closeModal('changeModal');
+            form.reset();
+            loadChanges();
+        }
+
+        function approveChange(id, status) {
+            const change = data.changes.find(c => c.id === id);
+            if (change) {
+                change.status = status;
+                change.approver_id = currentUser.id;
+                saveData();
+                loadChanges();
+                loadDashboard();
+            }
+        }
+
+        // ==================== 用户管理 ====================
+        function loadUsers() {
+            const tbody = document.getElementById('usersTable');
+            
+            if (data.users.length === 0) {
+                tbody.innerHTML '<tr><td colspan="3" style="text-align:center;color:#888;padding:40px;">暂无用户</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.users.map(u => `
+                <tr>
+                    <td>${u.username}</td>
+                    <td>${u.role === 'admin' ? '管理员' : '普通用户'}</td>
+                    <td>
+                        ${u.id !== 1 ? `<button class="btn btn-small btn-danger" onclick="deleteUser(${u.id})">删除</button>` : '<span style="color:#888;">默认管理员</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveUser() {
+            const form = document.getElementById('userForm');
+            const formData = new FormData(form);
+            const user = {
+                id: Date.now(),
+                username: formData.get('username'),
+                password: formData.get('password'),
+                role: formData.get('role')
+            };
+            
+            if (!user.username || !user.password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            
+            if (data.users.find(u => u.username === user.username)) {
+                alert('用户名已存在');
+                return;
+            }
+            
+            data.users.push(user);
+            saveData();
+            closeModal('userModal');
+            form.reset();
+            loadUsers();
+        }
+
+        function deleteUser(id) {
+            if (!confirm('确定要删除这个用户吗？')) return;
+            data.users = data.users.filter(u => u.id !== id);
+            saveData();
+            loadUsers();
+        }
+
+        // ==================== 工具函数 ====================
+        function getUserName(id) {
+            const user = data.users.find(u => u.id === id);
+            return user ? user.username : '未分配';
+        }
+
+        function getProjectName(id) {
+            const project = data.projects.find(p => p.id === id);
+            return project ? project.name : '未关联';
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
